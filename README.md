@@ -1,5 +1,8 @@
 # discord-leave-all
 
+[![CI](https://github.com/VV-Servicess/discord-leave-all/actions/workflows/ci.yml/badge.svg)](https://github.com/VV-Servicess/discord-leave-all/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Two small Python tools for managing your own Discord account's server list:
 
 - **`discord_leaver.py`** — bulk-leave Discord servers on your account. Only
@@ -18,6 +21,30 @@ someone else's token.
 - Windows (for `find_token.py`; `discord_leaver.py` is cross-platform)
 - A Discord **user account token** (not a bot token)
 - `pip install cryptography` (only for `find_token.py`)
+
+## Install
+
+Use the scripts directly from a checkout (see Quick start), or install them as
+commands:
+
+```powershell
+pipx install ".[token]"
+discord-leaver --help
+discord-find-token --help
+```
+
+## Development
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+ruff check .
+pytest
+```
+
+CI runs lint and tests on Windows and Linux for Python 3.9 and 3.12.
+
 
 ## Quick start
 
@@ -102,3 +129,9 @@ If you'd rather not run a script, in the Discord desktop app press
 - `find_token.py` — local token recovery/decryption tool (`cryptography` required)
 - `README.md` — this file
 - `.gitignore` — keeps caches, logs, and local token files out of git
+- `tests/` — pytest suite for both tools
+- `.github/workflows/ci.yml` — lint + test CI
+
+## License
+
+MIT — see [LICENSE](LICENSE). Not affiliated with or endorsed by Discord Inc.

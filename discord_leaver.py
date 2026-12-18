@@ -94,7 +94,7 @@ def api_request(method: str, path: str, token: str) -> Any:
             if exc.code == 429:
                 rate_limit_waits += 1
                 if rate_limit_waits > MAX_RATE_LIMIT_WAITS:
-                    raise DiscordError(429, "still rate limited after repeated waits")
+                    raise DiscordError(429, "still rate limited after repeated waits") from None
                 retry_after = 1.0
                 if isinstance(data, dict):
                     try:
@@ -124,7 +124,7 @@ def api_request(method: str, path: str, token: str) -> Any:
                 code = data.get("code")
                 if code is not None:
                     message = f"{message} (code {code})" if message else f"code {code}"
-            raise DiscordError(exc.code, message or str(exc.reason))
+            raise DiscordError(exc.code, message or str(exc.reason)) from None
 
         except urllib.error.URLError as exc:
             if transient_failures < MAX_TRANSIENT_RETRIES:
@@ -133,7 +133,7 @@ def api_request(method: str, path: str, token: str) -> Any:
                 print(f"    network error ({exc.reason}); retrying in {wait}s ...", flush=True)
                 time.sleep(wait)
                 continue
-            raise DiscordError(0, f"network error: {exc.reason}")
+            raise DiscordError(0, f"network error: {exc.reason}") from None
 
         except TimeoutError:
             if transient_failures < MAX_TRANSIENT_RETRIES:
@@ -142,7 +142,7 @@ def api_request(method: str, path: str, token: str) -> Any:
                 print(f"    request timed out; retrying in {wait}s ...", flush=True)
                 time.sleep(wait)
                 continue
-            raise DiscordError(0, "request timed out")
+            raise DiscordError(0, "request timed out") from None
 
 
 def get_me(token: str) -> dict[str, Any]:
@@ -344,7 +344,7 @@ def load_keep_patterns(args: argparse.Namespace) -> list[str]:
                     if line and not line.startswith("#"):
                         patterns.append(line)
         except OSError as exc:
-            raise SystemExit(f"Could not read --keep-file: {exc}")
+            raise SystemExit(f"Could not read --keep-file: {exc}") from None
     return patterns
 
 

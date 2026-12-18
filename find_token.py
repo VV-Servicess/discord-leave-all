@@ -26,8 +26,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import ctypes
-import ctypes.wintypes as wt
 import glob
 import json
 import os
@@ -36,6 +34,13 @@ import sys
 import urllib.error
 import urllib.request
 from typing import Optional
+
+try:
+    import ctypes
+    import ctypes.wintypes as wt
+except (ImportError, ValueError):  # pragma: no cover - non-Windows platforms
+    ctypes = None  # type: ignore[assignment]
+    wt = None  # type: ignore[assignment]
 
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -47,12 +52,16 @@ ENC_RE = re.compile(rb"dQw4w9WgXcQ:[A-Za-z0-9+/=]{20,}")
 LEGACY_RE = re.compile(rb"(?:mfa\.[\w-]{84}|[\w-]{24,}\.[\w-]{6}\.[\w-]{27,})")
 
 
-class DATA_BLOB(ctypes.Structure):
-    _fields_ = [("cbData", wt.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+if wt is not None:
+
+    class DATA_BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wt.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
 
 
 def dpapi_unprotect(data: bytes) -> bytes:
     """Decrypt a DPAPI blob for the current Windows user."""
+    if ctypes is None or wt is None:
+        raise OSError("DPAPI is only available on Windows")
     buf = ctypes.create_string_buffer(data, len(data))
     blob_in = DATA_BLOB(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
     blob_out = DATA_BLOB()

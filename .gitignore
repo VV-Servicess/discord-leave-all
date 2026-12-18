@@ -6,3 +6,6 @@ __pycache__/
 venv/
 pylibs/
 token.txt
+build/
+dist/
+*.egg-info/
