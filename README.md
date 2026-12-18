@@ -17,7 +17,7 @@ someone else's token.
 
 ## Requirements
 
-- Python 3.8+ (tested on 3.12)
+- Python 3.10+ (tested on 3.11–3.13)
 - Windows (for `find_token.py`; `discord_leaver.py` is cross-platform)
 - A Discord **user account token** (not a bot token)
 - `pip install cryptography` (only for `find_token.py`)
@@ -43,7 +43,7 @@ ruff check .
 pytest
 ```
 
-CI runs lint and tests on Windows and Linux for Python 3.9 and 3.12.
+CI runs lint and tests on Windows and Linux for Python 3.11 and 3.13.
 
 
 ## Quick start
